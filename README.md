@@ -666,6 +666,13 @@ Ensure all tests run strictly from cache (fail if any cache is missing):
 EMBED_STRICT_CACHE=1 ./vendor/bin/phpunit
 ```
 
+
+## Authors
+
+- [Oscar Otero](http://oscarotero.com)
+- [Vítor de Oliveira](mailto:vitorjaime@gmail.com)
+
+
 ---
 
 [ico-version]: https://poser.pugx.org/embed/embed/v/stable
