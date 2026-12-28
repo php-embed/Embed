@@ -682,7 +682,7 @@ final class CurlDispatcher
         $effective = $info['url'] !== '' ? $info['url'] : (string) $this->request->getUri();
 
         $response = $response
-            ->withAddedHeader('Content-Location', $effective)
+            ->withHeader('Content-Location', $effective)
             ->withAddedHeader('X-Request-Time', sprintf('%.3f ms', $info['total_time']));
 
         if ($this->body !== null) {

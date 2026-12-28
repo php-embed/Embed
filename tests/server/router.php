@@ -113,6 +113,21 @@ if ($path === '/pause') {
     return;
 }
 
+if ($path === '/server-content-location') {
+    header('Content-Location: /');
+    header('Content-Type: text/html; charset=utf-8');
+    echo '<!DOCTYPE html><html><head><title>Server Content-Location</title></head><body>ok</body></html>';
+
+    return;
+}
+
+if ($path === '/go-server-content-location') {
+    header('Location: /server-content-location', true, 301);
+    echo 'redirect';
+
+    return;
+}
+
 if ($path === '/secret') {
     http_response_code(200);
     echo 'LEAKED';
