@@ -4,9 +4,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
-## [4.8.2] - 2026-12-27
+## [4.8.2] - 2026-12-29
 ### Fixed
 - Relative URLs with only a query (`?page=2`) or a fragment are resolved against the page instead of the root of the site, and relative URLs ending in `/` keep the trailing slash
+- A `Content-Location` header sent by the server is no longer joined to the final URL, which corrupted the page URL [#597]
 
 ## [4.8.1] - 2026-12-06
 ### Added
@@ -419,6 +420,7 @@ Full library refactoring.
 [#408]: https://github.com/php-embed/Embed/issues/408
 [#462]: https://github.com/php-embed/Embed/issues/462
 [#535]: https://github.com/php-embed/Embed/issues/535
+[#597]: https://github.com/php-embed/Embed/issues/597
 
 [4.8.0]: https://github.com/php-embed/Embed/compare/v4.7.0...v4.8.0
 [4.7.0]: https://github.com/php-embed/Embed/compare/v4.6.3...v4.7.0
