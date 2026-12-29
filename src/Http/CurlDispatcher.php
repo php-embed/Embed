@@ -681,8 +681,13 @@ final class CurlDispatcher
 
         $effective = $info['url'] !== '' ? $info['url'] : (string) $this->request->getUri();
 
+        // Content-Location has carried the effective URL since 5d252d9, which replaced
+        // the `if (!$response->hasHeader('Content-Location'))` check of e32dc0c and used
+        // withAddedHeader(). That kept a Content-Location sent by the server, and the two
+        // values were joined into a broken URL (issue #597), so withHeader() now replaces it.
+        // If some case ever needs the value sent by the server, it has to be read before this.
         $response = $response
-            ->withAddedHeader('Content-Location', $effective)
+            ->withHeader('Content-Location', $effective)
             ->withAddedHeader('X-Request-Time', sprintf('%.3f ms', $info['total_time']));
 
         if ($this->body !== null) {

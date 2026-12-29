@@ -3,7 +3,9 @@ declare(strict_types = 1);
 
 namespace Embed\Tests;
 
+use Embed\Embed;
 use Embed\Http\BlockedRequestException;
+use Embed\Http\Crawler;
 use Embed\Http\CurlClient;
 use Embed\Http\NetworkException;
 use Embed\Http\UrlPolicy;
@@ -543,6 +545,36 @@ class CurlClientTest extends TestCase
         } finally {
             putenv('http_proxy');
         }
+    }
+
+    /**
+     * @see https://github.com/php-embed/Embed/issues/597
+     *
+     * @return array<string, array{0: string}>
+     */
+    public function serverContentLocationProvider(): array
+    {
+        return [
+            'direct' => ['/server-content-location'],
+            'after redirect' => ['/go-server-content-location'],
+        ];
+    }
+
+    /**
+     * @dataProvider serverContentLocationProvider
+     */
+    public function testServerContentLocationDoesNotReplaceTheEffectiveUrl(string $path): void
+    {
+        $response = $this->client()->sendRequest($this->request($this->url($path)));
+        $effective = $this->url('/server-content-location');
+
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertSame([$effective], $response->getHeader('Content-Location'));
+        $this->assertSame($effective, $response->getHeaderLine('Content-Location'));
+
+        $embed = new Embed(new Crawler($this->client()));
+
+        $this->assertSame($effective, (string) $embed->get($this->url($path))->url);
     }
 
     /**
