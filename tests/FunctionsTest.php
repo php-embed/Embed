@@ -55,6 +55,50 @@ class FunctionsTest extends TestCase
     }
 
     /**
+     * Examples of RFC 3986, section 5.4. The fragment is always removed.
+     */
+    public function relativeUrisProvider(): array
+    {
+        return [
+            ['g', 'http://a/b/c/g'],
+            ['./g', 'http://a/b/c/g'],
+            ['g/', 'http://a/b/c/g/'],
+            ['/g', 'http://a/g'],
+            ['//g', 'http://g/'],
+            ['?y', 'http://a/b/c/d;p?y'],
+            ['g?y', 'http://a/b/c/g?y'],
+            ['#s', 'http://a/b/c/d;p?q'],
+            ['g?y#s', 'http://a/b/c/g?y'],
+            ['', 'http://a/b/c/d;p?q'],
+            ['.', 'http://a/b/c/'],
+            ['./', 'http://a/b/c/'],
+            ['..', 'http://a/b/'],
+            ['../', 'http://a/b/'],
+            ['../g', 'http://a/b/g'],
+            ['../..', 'http://a/'],
+            ['../../', 'http://a/'],
+            ['../../g', 'http://a/g'],
+            ['../../../g', 'http://a/g'],
+            ['g.', 'http://a/b/c/g.'],
+            ['..g', 'http://a/b/c/..g'],
+            ['./g/.', 'http://a/b/c/g/'],
+            ['g/../h', 'http://a/b/c/h'],
+            ['http://x?y', 'http://x/?y'],
+        ];
+    }
+
+    /**
+     * @dataProvider relativeUrisProvider
+     */
+    public function testResolveRelativeUri(string $uri, string $expected): void
+    {
+        $factory = new Psr17Factory();
+        $resolved = resolveUri($factory->createUri('http://a/b/c/d;p?q'), $factory->createUri($uri));
+
+        $this->assertSame($expected, (string) $resolved);
+    }
+
+    /**
      * @see https://github.com/php-embed/Embed/issues/372
      */
     public function testCleanKeepsALessThanSignThatIsNotATag(): void

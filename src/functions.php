@@ -62,7 +62,14 @@ function html(string $tagName, array $attributes, ?string $content = null): stri
  */
 function resolveUri(UriInterface $base, UriInterface $uri): UriInterface
 {
-    $uri = $uri->withPath(resolvePath($base->getPath(), $uri->getPath()));
+    if ($uri->getPath() === '' && $uri->getHost() === '' && $uri->getScheme() === '') {
+        // Only a query or a fragment: it refers to the base document
+        $uri = $uri
+            ->withPath($base->getPath())
+            ->withQuery($uri->getQuery() !== '' ? $uri->getQuery() : $base->getQuery());
+    } else {
+        $uri = $uri->withPath(resolvePath($base->getPath(), $uri->getPath()));
+    }
 
     if ($uri->getHost() === '') {
         $uri = $uri->withHost($base->getHost())->withPort($base->getPort());
@@ -122,7 +129,15 @@ function resolvePath(string $base, string $path): string
         $absolutes[] = $part;
     }
 
-    return implode('/', $absolutes);
+    $resolved = '/'.implode('/', $absolutes);
+    $last = substr($path, (int) strrpos($path, '/') + 1);
+
+    // A path ending in "/", "/." or "/.." is a directory: keep its trailing slash
+    if ($absolutes !== [] && in_array($last, ['', '.', '..'], true)) {
+        $resolved .= '/';
+    }
+
+    return $resolved;
 }
 
 function cleanPath(?string $path): string
